@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gerenciar Carros</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f2f2f2;
+      padding: 20px;
+    }
+
+    h2 {
+      text-align: center;
+      color: #333;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      background-color: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0px 0px 10px rgba(0,0,0,0.1);
+    }
+
+    .form-container {
+      margin-bottom: 25px;
+      padding: 15px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      background-color: #fafafa;
+    }
+
+    .form-container h3 {
+      margin-top: 0;
+      color: #555;
+    }
+
+    .form-container input, .form-container select, .form-container button {
+      padding: 8px;
+      margin: 5px 0;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+
+    .form-container button {
+      background-color: #28a745;
+      color: white;
+      border: none;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .form-container button:hover {
+      background-color: #218838;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+
+    th, td {
+      border: 1px solid #ddd;
+      padding: 10px;
+      text-align: center;
+    }
+
+    th {
+      background-color: #007BFF;
+      color: white;
+    }
+
+    tr:nth-child(even) {
+      background-color: #f9f9f9;
+    }
+
+    tr:nth-child(odd) {
+      background-color: #ffffff;
+    }
+
+    img.carro-img {
+      width: 100px;
+      height: auto;
+      margin-right: 10px;
+      vertical-align: middle;
+    }
+
+    #resultado {
+      margin-top: 15px;
+      text-align: center;
+      color: red;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Gerenciar Carros</h2>
+
+    <!-- Adicionar Carro -->
+    <div class="form-container">
+      <h3>Adicionar Novo Carro</h3>
+      <input type="text" id="modeloAdicionar" placeholder="Modelo do Carro" />
+      <input type="text" id="precoAdicionar" placeholder="Preço" />
+      <button onclick="adicionarCarro()">Adicionar</button>
+    </div>
+
+    <!-- Atualizar Carro -->
+    <div class="form-container">
+      <h3>Atualizar Carro</h3>
+      <select id="modeloAtualizar"></select>
+      <input type="text" id="precoAtualizar" placeholder="Novo Preço" />
+      <button onclick="atualizarCarro()">Atualizar</button>
+    </div>
+
+    <!-- Deletar Carro -->
+    <div class="form-container">
+      <h3>Deletar Carro</h3>
+      <select id="modeloDeletar"></select>
+      <button onclick="deletarCarro()">Deletar</button>
+    </div>
+
+    <div id="resultado"></div>
+
+    <!-- Tabela de carros -->
+    <table>
+      <thead>
+        <tr>
+          <th>Modelo</th>
+          <th>Preço</th>
+        </tr>
+      </thead>
+      <tbody id="carros-body"></tbody>
+    </table>
+  </div>
+
+  <script>
+    const API_URL = "http://18.230.214.167:8080";
+
+    // Buscar carros
+    async function getCarros() {
+      try {
+        const res = await fetch(`${API_URL}/listarCarros`, { method: 'GET', cache: 'no-store' });
+        if (!res.ok) throw new Error(`Falha ao buscar dados: ${res.status}`);
+
+        const text = await res.text();
+        const pattern = /\{"id":\d+,"modelo":"([^"]+)","preco":([\d\.E]+)\}/g;
+        const carros = [];
+        let match;
+        while ((match = pattern.exec(text)) !== null) {
+          carros.push({ modelo: match[1], preco: parseFloat(match[2]) });
+        }
+        return carros;
+      } catch (error) {
+        console.error("Erro ao buscar carros:", error);
+        return null;
+      }
+    }
+
+    // Adicionar carro
+    async function adicionarCarro() {
+      const modelo = document.getElementById('modeloAdicionar').value.trim();
+      const preco = document.getElementById('precoAdicionar').value.trim();
+      if (!modelo || !preco) { alert("Informe modelo e preço"); return; }
+
+      try {
+        const corpo = `${modelo},${preco}`;
+        const res = await fetch(`${API_URL}/saveCarro`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain; charset=UTF-8' },
+          body: corpo
+        });
+        const text = await res.text();
+        if (res.ok) {
+          alert(`Carro '${modelo}' adicionado com sucesso!`);
+          document.getElementById('modeloAdicionar').value = "";
+          document.getElementById('precoAdicionar').value = "";
+        } else {
+          alert(`Erro ao adicionar carro: ${text}`);
+        }
+        renderCarros();
+      } catch (e) {
+        console.error("Erro:", e);
+        alert("Erro ao tentar adicionar o carro.");
+      }
+    }
+
+    // Atualizar carro
+    async function atualizarCarro() {
+      const modelo = document.getElementById('modeloAtualizar').value.trim();
+      const preco = document.getElementById('precoAtualizar').value.trim();
+      if (!modelo || !preco) { alert("Informe modelo e preço"); return; }
+
+      try {
+        const corpo = `${modelo},${preco}`;
+        const res = await fetch(`${API_URL}/saveCarro`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain; charset=UTF-8' },
+          body: corpo
+        });
+        const text = await res.text();
+        if (res.ok) alert(`Carro '${modelo}' atualizado com sucesso!`);
+        else alert(`Erro ao atualizar carro: ${text}`);
+        renderCarros();
+      } catch (e) {
+        console.error("Erro:", e);
+        alert("Erro ao tentar atualizar o carro.");
+      }
+    }
+
+    // Deletar carro
+    async function deletarCarro() {
+      const modelo = document.getElementById('modeloDeletar').value.trim();
+      if (!modelo) { alert("Selecione um carro"); return; }
+
+      try {
+        const res = await fetch(`${API_URL}/deleteCarro`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain; charset=UTF-8' },
+          body: modelo
+        });
+        const text = await res.text();
+        if (res.ok) alert(`Carro '${modelo}' deletado com sucesso!`);
+        else alert(`Erro ao deletar carro: ${text}`);
+        renderCarros();
+      } catch (e) {
+        console.error("Erro:", e);
+        alert("Erro ao tentar deletar o carro.");
+      }
+    }
+
+    // Renderizar carros na tabela e selects
+    async function renderCarros() {
+      const carros = await getCarros();
+      const tableBody = document.getElementById('carros-body');
+      const resultadoDiv = document.getElementById('resultado');
+      const selectDeletar = document.getElementById('modeloDeletar');
+      const selectAtualizar = document.getElementById('modeloAtualizar');
+
+      if (carros && carros.length > 0) {
+        tableBody.innerHTML = '';
+        carros.forEach((carro, index) => {
+          const row = document.createElement('tr');
+          row.style.backgroundColor = index % 2 === 0 ? '#f9f9f9' : '#ffffff';
+          row.innerHTML = `
+            <td>
+              <img class="carro-img" src="imagens/${carro.modelo}.png" alt="${carro.modelo}">
+              ${carro.modelo}
+            </td>
+            <td>${carro.preco.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
+          `;
+          tableBody.appendChild(row);
+        });
+
+        // Atualizar selects
+        selectDeletar.innerHTML = '<option value="">Selecione um modelo</option>';
+        selectAtualizar.innerHTML = '<option value="">Selecione um modelo</option>';
+        carros.forEach(c => {
+          selectDeletar.innerHTML += `<option value="${c.modelo}">${c.modelo}</option>`;
+          selectAtualizar.innerHTML += `<option value="${c.modelo}">${c.modelo}</option>`;
+        });
+
+        resultadoDiv.textContent = '';
+      } else {
+        tableBody.innerHTML = '';
+        resultadoDiv.textContent = carros === null ? "Erro ao carregar dados da API." : "Nenhum carro encontrado.";
+      }
+    }
+
+    window.onload = renderCarros;
+  </script>
+</body>
+</html>
