@@ -1,0 +1,18 @@
+{
+  "name": "loja_de_carros_com_img_localnete_api",
+  "version": "1.0.0",
+  "description": "Bem-vindo ao **Catálogo de Carros**, um sistema web simples para gerenciar carros com imagens locais.  \r Este projeto permite **adicionar, atualizar e deletar carros** de forma visual e intuitiva.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "body-parser": "^2.2.1",
+    "cors": "^2.8.5",
+    "express": "^5.2.1",
+    "sqlite3": "^5.1.7"
+  }
+}
